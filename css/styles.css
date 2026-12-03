@@ -3580,3 +3580,16 @@ body.dark .answer-option.is-wrong { color: #5a1717; background: #f8dddd; }
 
 pre.question-code[role="button"] { cursor: zoom-in; }
 pre.question-code[role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* Confirmation stays next to the copy action, including inside the modal. */
+#copyQuestionCode.code-copy-success,
+#copyDialogCode.code-copy-success {
+  background: #c9f7df;
+  color: #063f28;
+  border: 2px solid #27815a;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  box-shadow: 0 0 0 3px rgba(89, 224, 157, .20);
+}

@@ -185,9 +185,8 @@
     let updated = 0;
     quiz.questions = quiz.questions.map((saved, index) => {
       const current = questionById[saved.id];
-      if (!current?.contentRevision || current.contentRevision === saved.contentRevision) return saved;
-      if (saved.options.length !== current.options.length) return saved;
-      // Conservar la posición de cada opción y, por tanto, los índices elegidos.
+      if (!current || saved.options.length !== current.options.length) return saved;
+      const contentChanged = Boolean(current.contentRevision && current.contentRevision !== saved.contentRevision);
       const order = saved.options.map(option => {
         const label = current.origin === 'guia2' && option.match(/^([A-H])\.\s*/);
         return current.options.findIndex(text => label
@@ -195,17 +194,17 @@
           : sameTextIgnoringSpacing(option, text));
       });
       if (order.some(i => i < 0) || new Set(order).size !== current.options.length) return saved;
-      const refreshed = { ...current, options: order.map(i => current.options[i]),
-        answer: order.map((i, position) => current.answer.includes(i) ? position : -1).filter(i => i >= 0) };
+      const reordered = order.some((canonicalIndex, savedIndex) => canonicalIndex !== savedIndex);
+      if (!contentChanged && !reordered) return saved;
       const response = quiz.responses[index];
-      if (response.checked) {
-        // Una clave corregida debe volver a poder comprobarse en práctica.
+      response.selected = response.selected.map(i => order[i]).sort((a, b) => a - b);
+      if (contentChanged && response.checked) {
         response.checked = false;
         response.correct = false;
         response.auto = false;
       }
       updated += 1;
-      return refreshed;
+      return { ...current, options: [...current.options], answer: [...current.answer] };
     });
     return updated;
   }
@@ -498,11 +497,7 @@
     }
 
     if (!questions.length) return showToast('No hay preguntas validadas disponibles para este filtro');
-    questions = questions.map(q => {
-      if (q.origin === 'guia2') return { ...q, options: [...q.options], answer: [...q.answer] };
-      const order = shuffle(q.options.map((_, i) => i));
-      return { ...q, options: order.map(i => q.options[i]), answer: order.map((old, index) => q.answer.includes(old) ? index : -1).filter(i => i >= 0).sort((a,b) => a-b) };
-    });
+    questions = questions.map(q => ({ ...q, options: [...q.options], answer: [...q.answer] }));
     currentQuiz = {
       mode,
       count: questions.length,
@@ -582,7 +577,12 @@
 
   function readableOption(item, option) {
     const current = questionById[item.id ?? item.questionId];
-    return current?.options.find(text => sameTextIgnoringSpacing(option, text)) ?? option;
+    const options = current?.options || item.options;
+    const index = options.findIndex(text => sameTextIgnoringSpacing(option, text));
+    const text = index >= 0 ? options[index] : option;
+    if (/^[A-H]\.\s/.test(text)) return text;
+    const labelIndex = index >= 0 ? index : item.options.indexOf(option);
+    return labelIndex >= 0 ? String.fromCharCode(65 + labelIndex) + '. ' + text : text;
   }
 
   function renderQuestion() {
@@ -1117,7 +1117,18 @@ ${escapeHtml(correctOptions)}</p>
       pressedOutside = false;
     });
     document.getElementById('closeCodeDialog').addEventListener('click', () => codeDialog.close());
-    async function copyCurrentCode(codeOverride) {
+    const copyFeedbackTimers = new WeakMap();
+    function showCopyConfirmation(button) {
+      clearTimeout(copyFeedbackTimers.get(button));
+      button.textContent = '✓ Código copiado';
+      button.classList.add('code-copy-success');
+      copyFeedbackTimers.set(button, setTimeout(() => {
+        button.textContent = 'Copiar código';
+        button.classList.remove('code-copy-success');
+        copyFeedbackTimers.delete(button);
+      }, 3500));
+    }
+    async function copyCurrentCode(codeOverride, button) {
       const code = codeOverride || currentQuiz?.questions[currentQuiz.index]?.code;
       if (!code) return;
       try {
@@ -1144,13 +1155,14 @@ ${escapeHtml(correctOptions)}</p>
             previousFocus?.focus({ preventScroll: true });
           }
         }
-        showToast(copied ? 'Código copiado' : 'No se pudo copiar. Selecciona el código y cópialo manualmente');
+        if (copied) showCopyConfirmation(button);
+        else showToast('No se pudo copiar. Selecciona el código y cópialo manualmente');
       } catch (_) {
         showToast('No se pudo copiar. Selecciona el código y cópialo manualmente');
       }
     }
-    document.getElementById('copyQuestionCode').addEventListener('click', () => copyCurrentCode());
-    document.getElementById('copyDialogCode').addEventListener('click', () => copyCurrentCode(document.getElementById('dialogCode').textContent));
+    document.getElementById('copyQuestionCode').addEventListener('click', e => copyCurrentCode(undefined, e.currentTarget));
+    document.getElementById('copyDialogCode').addEventListener('click', e => copyCurrentCode(document.getElementById('dialogCode').textContent, e.currentTarget));
 
 
     document.getElementById('flagQuestion').addEventListener('click', () => {
