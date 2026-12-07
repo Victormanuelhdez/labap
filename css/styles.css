@@ -3593,3 +3593,19 @@ pre.question-code[role="button"]:focus-visible { outline: 2px solid var(--accent
   font-weight: 800;
   box-shadow: 0 0 0 3px rgba(89, 224, 157, .20);
 }
+
+/* Repaso personal: scoped to the two new panels. */
+.adaptive-panel { margin: 24px 0; }
+.adaptive-panel h2 { margin: 10px 0; font-size: clamp(1.5rem, 3vw, 2.25rem); }
+.adaptive-panel p { color: var(--muted); line-height: 1.6; }
+.adaptive-summary, .adaptive-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin: 18px 0; }
+.adaptive-summary span { color: var(--muted); }
+.adaptive-controls { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 20px; }
+.adaptive-controls select { width: 100%; }
+.adaptive-topics { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.adaptive-topics li { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.adaptive-topics strong { margin-left: 8px; }
+.adaptive-topics small { display: block; color: var(--muted); margin-top: 4px; }
+.adaptive-panel > small { display: block; color: var(--muted); line-height: 1.6; }
+.adaptive-actions button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 600px) { .adaptive-controls { grid-template-columns: 1fr; } .adaptive-actions button { width: 100%; } }

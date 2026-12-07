@@ -115,12 +115,16 @@
       attempts: [],
       mistakes: [],
       topicStats: {},
-      flashcardStats: {}
+      flashcardStats: {},
+      questionStats: null
     };
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      return { ...base, ...(parsed || {}) };
+      const loaded = { ...base, ...(parsed || {}) };
+      if (!loaded.questionStats) loaded.questionStats = buildQuestionStats(loaded.attempts);
+      return loaded;
     } catch {
+      base.questionStats = {};
       return base;
     }
   }
@@ -412,7 +416,7 @@
     const count = mode === 'real' ? 58 : Number(form.get('count'));
     const topic = mode === 'real' ? 'all' : refs.quizTopic.value;
     const modeLabel = mode === 'practice' ? 'Práctica' : mode === 'real' ? 'Como el real' : 'Simulación';
-    const topicLabel = topic === 'all' ? 'Todos los temas' : topic === 'weak' ? 'Temas débiles' : topic === 'guia2' ? 'Solo MiGuiaAPX 2' : topic === 'original' ? 'Banco original' : topic === 'word' ? 'Banco de formularios' : topic === 'code-word' ? 'Código de formularios' : 'Solo errores';
+    const topicLabel = topic === 'all' ? 'Todos los temas' : topic === 'adaptive' ? 'Repaso personalizado' : topic === 'weak' ? 'Temas a reforzar' : topic === 'guia2' ? 'Solo MiGuiaAPX 2' : topic === 'original' ? 'Banco original' : topic === 'word' ? 'Banco de formularios' : topic === 'code-word' ? 'Código de formularios' : 'Solo errores';
     refs.configTitle.textContent = `${modeLabel} de ${count} preguntas`;
     refs.configText.textContent = `${topicLabel} · ${mode === 'practice' ? 'explicación inmediata' : 'sin retroalimentación hasta el final'}`;
     refs.configGoal.textContent = `Meta: ${Math.ceil(count * .8)} de ${count} · 80%`;
@@ -452,18 +456,121 @@
       pool = QUESTIONS.filter(q => ids.has(q.id) && (topicMode !== 'code-word' || !!q.code));
     } else if (topicMode === 'guia2') {
       pool = QUESTIONS.filter(q => q.origin === 'guia2');
-    } else if (topicMode === 'mistakes') {
-      pool = state.mistakes.map(id => questionById[id]).filter(Boolean);
-    } else if (topicMode === 'weak') {
-      const topicStats = Object.entries(state.topicStats)
-        .map(([topicId, stats]) => ({ topicId, ratio: stats.total ? stats.correct / stats.total : 1 }))
-        .sort((a, b) => a.ratio - b.ratio)
-        .slice(0, 3)
-        .map(x => x.topicId);
-      pool = topicStats.length ? QUESTIONS.filter(q => topicStats.includes(q.topic)) : [...QUESTIONS];
+    } else if (['mistakes', 'weak', 'adaptive'].includes(topicMode)) {
+      pool = adaptivePool(topicMode);
     }
-    if (!pool.length && !['original', 'word', 'code-word', 'guia2', 'code-guide', 'code-general'].includes(topicMode) && !topicMode.startsWith('word:')) pool = [...QUESTIONS];
     return shuffle(uniqueQuestionPool(pool));
+  }
+
+  // Backfill the available history once; future totals survive the 24-attempt display limit.
+  function recordQuestionResult(stats, id, correct, date) {
+    const previous = stats[id] || { total: 0, correct: 0, failures: 0, streak: 0 };
+    stats[id] = { total: previous.total + 1, correct: previous.correct + Number(correct),
+      failures: previous.failures + Number(!correct), streak: correct ? previous.streak + 1 : 0,
+      lastCorrect: correct, lastSeen: date };
+  }
+
+  function buildQuestionStats(attempts) {
+    const stats = {};
+    [...(Array.isArray(attempts) ? attempts : [])].reverse().forEach(attempt => {
+      (attempt.details || []).forEach(item => {
+        const current = questionById[item.questionId];
+        if (!current) return;
+        // Compare selected option text to today's key, including older shuffled snapshots.
+        const selected = (item.selected || []).map(i => item.options?.[i]);
+        const expected = current.answer.map(i => current.options[i]);
+        const correct = selected.length === expected.length && selected.every(text =>
+          expected.some(option => sameTextIgnoringSpacing(text || '', option)));
+        recordQuestionResult(stats, current.id, correct, attempt.date);
+      });
+    });
+    return stats;
+  }
+
+  function adaptiveProfile() {
+    const topics = {};
+    const pending = new Set(state.mistakes.filter(id => questionById[id]));
+    Object.entries(state.questionStats || {}).forEach(([id, stats]) => {
+      const q = questionById[id];
+      if (!q || !stats.total) return;
+      if (stats.lastCorrect === false) pending.add(q.id);
+      else if (stats.lastCorrect === true) pending.delete(q.id);
+      const topic = topics[q.topic] ||= { correct: 0, total: 0 };
+      topic.correct += stats.correct;
+      topic.total += stats.total;
+    });
+    // Older installations may have topic totals but no detailed attempts left.
+    Object.entries(state.topicStats).forEach(([id, stats]) => {
+      if (!topics[id] && stats.total) topics[id] = { ...stats };
+    });
+    const weak = Object.entries(topics).filter(([, t]) => t.total && t.correct / t.total < .8)
+      .sort((a, b) => a[1].correct / a[1].total - b[1].correct / b[1].total);
+    return { pending, topics, weak };
+  }
+
+  function adaptivePool(focus) {
+    const profile = adaptiveProfile();
+    const weak = new Set(profile.weak.map(([id]) => id));
+    return QUESTIONS.filter(q => focus === 'mistakes' ? profile.pending.has(q.id)
+      : focus === 'weak' ? weak.has(q.topic) : profile.pending.has(q.id) || weak.has(q.topic));
+  }
+
+  function selectAdaptiveQuestions(pool, requestedCount) {
+    const profile = adaptiveProfile();
+    const weighted = uniqueQuestionPool(pool).map(q => {
+      const stats = state.questionStats[q.id];
+      const topic = profile.topics[q.topic];
+      const weakness = topic?.total ? 1 - topic.correct / topic.total : 0;
+      const weight = 1 + weakness * 4 + (profile.pending.has(q.id) ? 8 : 0)
+        + Math.min(stats?.failures || 0, 5) / (1 + (stats?.streak || 0));
+      return { q, rank: -Math.log(Math.max(Number.EPSILON, Math.random())) / weight };
+    }).sort((a, b) => a.rank - b.rank).map(item => item.q);
+    const count = Math.min(requestedCount, weighted.length);
+    const priority = weighted.filter(isJavaOrCode);
+    const other = weighted.filter(q => !isJavaOrCode(q));
+    const minimum = Math.min(priority.length, Math.max(Math.ceil(count * .6), count - other.length));
+    const chosen = priority.slice(0, minimum);
+    const ids = new Set(chosen.map(q => q.id));
+    return shuffle([...chosen, ...weighted.filter(q => !ids.has(q.id)).slice(0, count - chosen.length)]);
+  }
+
+  function updateAdaptivePanel(panel) {
+    const focus = panel.querySelector('[data-adaptive-focus]').value;
+    const count = Number(panel.querySelector('[data-adaptive-count]').value);
+    const available = uniqueQuestionPool(adaptivePool(focus)).length;
+    panel.querySelector('[data-adaptive-availability]').textContent = available
+      ? `${Math.min(count, available)} ${Math.min(count, available) === 1 ? 'pregunta' : 'preguntas'} en este repaso · ${available} disponibles · meta del 80%.`
+        + (available < count ? ' Se usarán todas las disponibles, sin repetir ni agregar otros temas.' : '')
+      : 'Aún no hay preguntas para este enfoque. Termina una práctica o simulación para generar recomendaciones.';
+    panel.querySelectorAll('[data-adaptive-mode]').forEach(button => button.disabled = !available);
+  }
+
+  function renderAdaptivePractice() {
+    const profile = adaptiveProfile();
+    document.querySelectorAll('[data-adaptive-panel]').forEach(panel => {
+      const oldFocus = panel.querySelector('[data-adaptive-focus]')?.value;
+      const oldCount = panel.querySelector('[data-adaptive-count]')?.value;
+      panel.innerHTML = `
+        <div class="section-kicker">SEGÚN TU HISTORIAL</div>
+        <h2>Tu próximo refuerzo</h2>
+        <p>Combina errores pendientes y temas con menos del 80% de aciertos. Se priorizan los fallos repetidos y Java/código cuando hay suficientes preguntas.</p>
+        <div class="adaptive-summary"><strong>${profile.pending.size} errores pendientes</strong><span>${profile.weak.length} temas a reforzar</span></div>
+        ${profile.weak.length ? `<ul class="adaptive-topics">${profile.weak.map(([id, stats]) => `<li>${escapeHtml(topicById[id]?.title || id)} <strong>${Math.round(stats.correct / stats.total * 100)}%</strong><small>${stats.correct}/${stats.total} aciertos</small></li>`).join('')}</ul>` : ''}
+        <div class="adaptive-controls">
+          <label class="input-stack"><span>Enfoque</span><select data-adaptive-focus>
+            <option value="adaptive">Errores y temas a reforzar</option>
+            <option value="mistakes">Solo errores pendientes</option>
+            <option value="weak">Solo temas a reforzar</option>
+          </select></label>
+          <label class="input-stack"><span>Número de preguntas</span><select data-adaptive-count>${[5,10,20,40,58].map(n => `<option value="${n}" ${n === 10 ? 'selected' : ''}>${n} preguntas</option>`).join('')}</select></label>
+        </div>
+        <p data-adaptive-availability role="status" aria-live="polite"></p>
+        <div class="adaptive-actions"><button class="primary-btn" type="button" data-adaptive-mode="practice">Practicar</button><button class="ghost-btn" type="button" data-adaptive-mode="simulation">Simular</button></div>
+        <small>Práctica: explicación inmediata. Simulación: corrección al finalizar. Sin reloj; para activarlo, usa estos enfoques en Configurar. El historial se actualiza al terminar cada cuestionario y se guarda en este navegador.</small>`;
+      if (oldFocus) panel.querySelector('[data-adaptive-focus]').value = oldFocus;
+      if (oldCount) panel.querySelector('[data-adaptive-count]').value = oldCount;
+      updateAdaptivePanel(panel);
+    });
   }
 
   function isJavaOrCode(question) {
@@ -493,7 +600,8 @@
       withTimer = refs.timerCheck.checked;
     } else {
       const pool = pickQuestionPool(topicMode);
-      questions = selectQuestions(pool, count);
+      questions = ['mistakes', 'weak', 'adaptive'].includes(topicMode)
+        ? selectAdaptiveQuestions(pool, count) : selectQuestions(pool, count);
     }
 
     if (!questions.length) return showToast('No hay preguntas validadas disponibles para este filtro');
@@ -753,6 +861,8 @@
       topicSummary[item.topic].total += 1;
       if (item.correct) topicSummary[item.topic].correct += 1;
 
+      recordQuestionResult(state.questionStats, item.questionId, item.correct, new Date().toISOString());
+
       if (!state.topicStats[item.topic]) state.topicStats[item.topic] = { correct: 0, total: 0 };
       state.topicStats[item.topic].total += 1;
       if (item.correct) state.topicStats[item.topic].correct += 1;
@@ -769,6 +879,7 @@
       mode: currentQuiz.mode,
       exactSetId: currentQuiz.exactSetId,
       exactSetTitle: currentQuiz.exactSetTitle,
+      topicMode: currentQuiz.topicMode,
       count: detailed.length,
       score,
       correct: correctCount,
@@ -828,6 +939,7 @@ ${escapeHtml(correctOptions)}</p>
   }
 
   function renderMistakes() {
+    renderAdaptivePractice();
     const questions = state.mistakes.map(id => questionById[id]).filter(Boolean);
     if (!questions.length) {
       refs.mistakesList.innerHTML = '<article class="mistake-card"><strong>Sin errores guardados</strong><p>Cuando falles preguntas en un quiz aparecerán aquí.</p></article>';
@@ -843,6 +955,7 @@ ${escapeHtml(correctOptions)}</p>
   }
 
   function renderProgress() {
+    renderAdaptivePractice();
     refs.progressAttempts.textContent = state.attempts.length;
     refs.progressAverage.textContent = `${averageScore()}%`;
     refs.progressBest.textContent = `${bestScore()}%`;
@@ -857,7 +970,7 @@ ${escapeHtml(correctOptions)}</p>
       : '<article class="break-item"><strong>Aún no hay datos</strong><small>Termina un quiz para generar estadísticas por tema.</small></article>';
 
     refs.historyList.innerHTML = state.attempts.length
-      ? state.attempts.slice(0, 8).map(attempt => `<article class="history-item"><strong>${attempt.score}% · ${attempt.correct}/${attempt.count} · ${attempt.correct >= Math.ceil(attempt.count * .8) ? 'Aprobado' : 'No aprobado'}</strong><small>${new Date(attempt.date).toLocaleString()} · ${attempt.exactSetTitle || (attempt.mode === 'practice' ? 'Práctica' : 'Simulación')}</small></article>`).join('')
+      ? state.attempts.slice(0, 8).map(attempt => `<article class="history-item"><strong>${attempt.score}% · ${attempt.correct}/${attempt.count} · ${attempt.correct >= Math.ceil(attempt.count * .8) ? 'Aprobado' : 'No aprobado'}</strong><small>${new Date(attempt.date).toLocaleString()} · ${attempt.exactSetTitle || (attempt.mode === 'practice' ? 'Práctica' : 'Simulación') + (['mistakes', 'weak', 'adaptive'].includes(attempt.topicMode) ? ' · Repaso personalizado' : '')}</small></article>`).join('')
       : '<article class="history-item"><strong>Sin historial</strong><small>Todavía no has terminado cuestionarios.</small></article>';
   }
 
@@ -947,6 +1060,16 @@ ${escapeHtml(correctOptions)}</p>
   }
 
   function bindEvents() {
+    document.querySelectorAll('[data-adaptive-panel]').forEach(panel => {
+      panel.addEventListener('change', () => updateAdaptivePanel(panel));
+      panel.addEventListener('click', event => {
+        const button = event.target.closest('[data-adaptive-mode]');
+        if (!button || button.disabled) return;
+        startQuiz({ mode: button.dataset.adaptiveMode,
+          count: Number(panel.querySelector('[data-adaptive-count]').value),
+          topicMode: panel.querySelector('[data-adaptive-focus]').value, withTimer: false });
+      });
+    });
     document.addEventListener('click', e => {
       const codeBlock = e.target.closest('pre.question-code');
       if (codeBlock) {
@@ -1214,6 +1337,7 @@ ${escapeHtml(correctOptions)}</p>
       state.mistakes = [];
       state.topicStats = {};
       state.flashcardStats = {};
+      state.questionStats = {};
       saveState();
       updateHomeStats();
       renderProgress();

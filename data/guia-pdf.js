@@ -750,7 +750,7 @@ window.GUIDE2_QUESTIONS = [
     "topic": "java",
     "type": "single",
     "difficulty": "Media",
-    "question": "¿Qué palabra reservada se utiliza para propagar una excepción desde un método?",
+    "question": "¿Qué palabra reservada se utiliza en la firma de un método para declarar las excepciones que puede propagar?",
     "code": "",
     "options": [
       "A. throw",
@@ -759,12 +759,13 @@ window.GUIDE2_QUESTIONS = [
       "D. finally"
     ],
     "answer": [
-      2
+      1
     ],
-    "explanation": "Según la guía: Este reactivo evalúa la diferencia entre las palabras reservadas throw y throws.\n\nOpción A: Inválida. throw lanza una excepción, pero no se utiliza para declarar que un método puede propagarla.\n\nOpción B: Inválida. throws declara las excepciones que un método puede propagar, pero no lanza una excepción.\n\nOpción C: Correcta. throw se utiliza para lanzar explícitamente una excepción, mientras que throws se emplea en la firma de un método para declarar las excepciones que este puede propagar.\n\nOpción D: Inválida. La palabra reservada finally se relaciona con la ejecución de un bloque al finalizar un try, pero no se utiliza para propagar excepciones.",
+    "explanation": "B. throws declara las excepciones que un método puede propagar. throw lanza explícitamente una instancia de excepción dentro del cuerpo del método. finally define un bloque asociado a try; no declara excepciones en la firma. El enunciado especifica la declaración para distinguirla del lanzamiento.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 35",
     "origin": "guia2",
-    "pdfNumber": "35"
+    "pdfNumber": "35",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-36",
@@ -894,10 +895,11 @@ window.GUIDE2_QUESTIONS = [
     "answer": [
       3
     ],
-    "explanation": "Según la guía: Este reactivo evalúa el funcionamiento del operador condicional (?:) y las reglas de compatibilidad de tipos en Java.\n\nOpción A: Inválida. El programa no llega a ejecutarse, ya que presenta un error de compilación.\n\nOpción B: Inválida. Aunque al finalizar el ciclo while la variable x vale 6, el operador ternario intenta devolver un String en una rama y un boolean en la otra, lo cual no está permitido.\n\nOpción C: Inválida. Además del error de compilación, el valor final de x no sería 5, sino 6.\n\nOpción D: Correcta. La expresión x > 5 ? \"greater than\" : false, no compila porque las dos ramas del operador ternario deben ser de tipos compatibles. En este caso, una devuelve un String y la otra un boolean.\n\nOpción E: Inválida. Aunque la condición x > 5 sería verdadera, el programa no compila debido a la incompatibilidad de tipos en el operador ternario.",
+    "explanation": "D es correcta. La asignación a String message no compila: el operador condicional tiene una rama String y otra boolean, que no pueden satisfacer ese tipo de destino. No es una prohibición general de mezclar esos operandos: asignar una expresión similar a Object sí puede ser válido por boxing. Aunque x terminaría valiendo 6, este programa no llega a ejecutarse.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 41",
     "origin": "guia2",
-    "pdfNumber": "41"
+    "pdfNumber": "41",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-42",
@@ -944,9 +946,9 @@ window.GUIDE2_QUESTIONS = [
   {
     "id": "guia2-44",
     "topic": "online",
-    "type": "single",
+    "type": "multiple",
     "difficulty": "Media",
-    "question": "¿Cuáles dos de las siguientes opciones son funciones de la siguiente instrucción? apx deploy local –runtime online –country=ESP -y",
+    "question": "¿Cuáles dos de las siguientes opciones son funciones de esta instrucción? apx deploy local --runtime online --country=ESP -y",
     "code": "",
     "options": [
       "A. Despliega el componente APX en el enfoque APX Online en el lenguaje Español.",
@@ -955,12 +957,14 @@ window.GUIDE2_QUESTIONS = [
       "D. La instrucción tiene un error."
     ],
     "answer": [
-      1
+      1,
+      2
     ],
-    "explanation": "Según la guía: Al analizar la instrucción apx deploy local, los parámetros que le siguen indican la configuración exacta: –runtime online especifica el entorno destino (APX Online) y –country=ESP especifica que la lógica o recurso aplica para la región de España.",
+    "explanation": "B y C son correctas. El despliegue local construye el componente y lo despliega en el runtime Online para España. La construcción comprende compilación, pruebas y empaquetado. --country=ESP identifica el país o región; no el idioma de la interfaz.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 44",
     "origin": "guia2",
-    "pdfNumber": "44"
+    "pdfNumber": "44",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-45",
@@ -1212,7 +1216,7 @@ window.GUIDE2_QUESTIONS = [
     "question": "What is the result?",
     "code": "public class Test {\n  public static void main(String[] args) {\n    String str = \"a1b2c3d4e5f6\";\n    String[] parts = str.split(\"\\\\D\");\n    for (String part : parts) {\n      System.out.print(part + \" \");\n    }\n  }\n}",
     "options": [
-      "A. 1 2 3 4 5 6",
+      "A. 1 2 3 4 5 6 (con un espacio inicial y uno final)",
       "B. Compilation fails.",
       "C. a b c d e f",
       "D. An exception is thrown at runtime.",
@@ -1222,10 +1226,11 @@ window.GUIDE2_QUESTIONS = [
     "answer": [
       0
     ],
-    "explanation": "Según la guía: El patrón Regex \\\\D coincide con todos los caracteres que no son dígitos. Al usar str.split(\"\\\\D\"), Java corta la cadena \"a1b2c3d4e5f6\" exactamente donde están las letras, dejando un arreglo que contiene solo los números: [\"1\", \"2\", \"3\", \"4\", \"5\", \"6\"]. El bucle los imprime secuencialmente.",
+    "explanation": "A es correcta. split(\"\\\\D\") separa por caracteres no numéricos. La coincidencia inicial con a produce un primer elemento vacío, seguido de 1, 2, 3, 4, 5 y 6. Cada print añade un espacio: la salida tiene un espacio inicial y uno final, además de los separadores entre cifras. No se imprime un salto de línea.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 56",
     "origin": "guia2",
-    "pdfNumber": "56"
+    "pdfNumber": "56",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-57",
@@ -1877,7 +1882,7 @@ window.GUIDE2_QUESTIONS = [
     "topic": "java",
     "type": "single",
     "difficulty": "Media",
-    "question": "What are the modifiers that a nested class can have?",
+    "question": "In Java 11, which of these modifiers can individually appear on a member class declaration?",
     "code": "",
     "options": [
       "A. public",
@@ -1892,10 +1897,11 @@ window.GUIDE2_QUESTIONS = [
     "answer": [
       7
     ],
-    "explanation": "Según la guía: A diferencia de las clases declaradas en nivel superior que solo permiten ser públicas,package,private, las clases anidadas pueden declararse con cualquier modificador de acceso y estado de comportamiento existente (public, protected, private, static, final, etc.). Nota: strictfp es un modificador que asegura que las operaciones matemáticas de punto flotante produzcan exactamente el mismo resultado en cualquier plataforma de hardware.\n\nNota: Contrastar con pregunta 212.",
+    "explanation": "H es correcta: cada modificador listado puede utilizarse en una declaración de clase miembro, según su contexto. No significa que puedan combinarse todos: abstract y final son incompatibles. Una clase miembro puede ser public, protected, private o package-private y puede ser static. Una clase de nivel superior no admite private, protected ni static. strictfp es válido en Java 11.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 86",
     "origin": "guia2",
-    "pdfNumber": "86"
+    "pdfNumber": "86",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-87",
@@ -2035,8 +2041,8 @@ window.GUIDE2_QUESTIONS = [
     "topic": "pruebas",
     "type": "single",
     "difficulty": "Media",
-    "question": "¿Cuál de las siguientes afirmaciones confirma correctamente los paquetes que usa el siguiente código?",
-    "code": "import java.sql.Connection;\nimport java.sql.DriverManager;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\npublic class TestJDBC {\n  public static void main(String[] args) {\n    String url = \"jdbc:mysql://localhost:3306/mydb\";\n    String user = \"user\";\n    String password = \"password\";\n    Connection conn = null ;\n    Statement stmt = null ;\n    ResultSet rs = null ;\n    try {\n      conn = DriverManager.getConnection(url, user, password);\n      stmt = conn.createStatement();\n      rs = stmt.executeQuery(\"SELECT name FROM users WHERE id = 1\");\n      while (rs.next()) {\n          System.out.println(rs.getString(\"name\"));\n      }\n    } catch (SQLException e) {\n      e.printStackTrace();\n    } finally {\n      // Close resources here\n    }\n  }\n}",
+    "question": "¿Qué fragmento cierra los recursos JDBC en orden inverso a su creación y comprueba que no sean null? Supón que las llamadas a close() no fallan.",
+    "code": "import java.sql.Connection;\nimport java.sql.DriverManager;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\npublic class TestJDBC {\n  public static void main(String[] args) throws SQLException {\n    String url = \"jdbc:mysql://localhost:3306/mydb\";\n    String user = \"user\";\n    String password = \"password\";\n    Connection conn = null ;\n    Statement stmt = null ;\n    ResultSet rs = null ;\n    try {\n      conn = DriverManager.getConnection(url, user, password);\n      stmt = conn.createStatement();\n      rs = stmt.executeQuery(\"SELECT name FROM users WHERE id = 1\");\n      while (rs.next()) {\n          System.out.println(rs.getString(\"name\"));\n      }\n    } catch (SQLException e) {\n      e.printStackTrace();\n    } finally {\n      // Close resources here\n    }\n  }\n}",
     "options": [
       "A. rs.close(); stmt.close(); conn.close();",
       "B. if (rs != null) rs.close(); if (conn != null) conn.close(); if (stmt != null) stmt.close();",
@@ -2046,10 +2052,11 @@ window.GUIDE2_QUESTIONS = [
     "answer": [
       2
     ],
-    "explanation": "Según la guía: Las buenas prácticas con JDBC exigen que los recursos se liberen (cierren) exactamente en el orden inverso al que fueron abiertos: primero el ResultSet, luego el Statement, y finalmente la Connection. Además, es indispensable validar que no sean nulos (!= null) antes de llamar a close() para evitar un NullPointerException.",
+    "explanation": "C es correcta: comprueba null y cierra primero ResultSet, luego Statement y por último Connection. El método main declara SQLException para permitir compilar las llamadas a close() del finally. En código de producción se recomienda try-with-resources, que también intenta cerrar los recursos restantes si un cierre falla.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 93",
     "origin": "guia2",
-    "pdfNumber": "93"
+    "pdfNumber": "93",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-94",
@@ -2466,22 +2473,23 @@ window.GUIDE2_QUESTIONS = [
     "topic": "java",
     "type": "single",
     "difficulty": "Media",
-    "question": "Cuando se asigna un byte a un carácter en Java, ¿cuál es el tipo de resultado?",
+    "question": "¿Qué ocurre al asignar directamente una variable byte no constante a una variable char, sin cast explícito?",
     "code": "",
     "options": [
-      "A. char",
-      "B. int",
-      "C. byte",
-      "D. short",
-      "E. No puedes asignar un byte a un carácter."
+      "A. El resultado es char sin conversión explícita.",
+      "B. El resultado es int.",
+      "C. El resultado es byte.",
+      "D. El resultado es short.",
+      "E. La asignación no compila."
     ],
     "answer": [
       4
     ],
-    "explanation": "Según la guía: En Java, byte es un tipo numérico firmado (admite negativos) de 8 bits, mientras que char es un tipo sin signo de 16 bits. Esta incompatibilidad arquitectónica impide su asignación directa. Para forzar al compilador a aceptar la asignación es obligatorio utilizar un cast explícito.",
+    "explanation": "E es correcta. Para una variable byte no constante, la asignación a char requiere conversión explícita. Existe una excepción para expresiones constantes representables en char: final byte b = 65; char c = b; sí compila. Por eso no es correcto afirmar que cualquier asignación byte a char está prohibida.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 113",
     "origin": "guia2",
-    "pdfNumber": "113"
+    "pdfNumber": "113",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-114",
@@ -2864,7 +2872,7 @@ window.GUIDE2_QUESTIONS = [
     "topic": "java",
     "type": "single",
     "difficulty": "Media",
-    "question": "Which method in java.lang.Object should be overridden if the hashCode() method is overridden?",
+    "question": "Which java.lang.Object method defines equality by value and must remain consistent with a custom hashCode() implementation?",
     "code": "",
     "options": [
       "A. clone()",
@@ -2876,10 +2884,11 @@ window.GUIDE2_QUESTIONS = [
     "answer": [
       3
     ],
-    "explanation": "Según la guía: Existe un contrato fundamental en la plataforma Java: Si decides sobrescribir hashCode(), estás estrictamente obligado a sobrescribir también equals(). De no hacerlo, destruirás el funcionamiento lógico de estructuras de datos basadas en el cálculo de colisiones por Hash, tales como HashMap y HashSet.",
+    "explanation": "D. equals(Object) define cuándo dos objetos son iguales. Si equals devuelve true, ambos deben tener el mismo hashCode. Al redefinir equals por valor normalmente también se redefine hashCode. Sobrescribir únicamente hashCode no obliga por sí solo a sobrescribir equals ni produce un error de compilación; debe respetarse el contrato de ambos métodos.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 130",
     "origin": "guia2",
-    "pdfNumber": "130"
+    "pdfNumber": "130",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-131",
@@ -3168,10 +3177,11 @@ window.GUIDE2_QUESTIONS = [
     "answer": [
       1
     ],
-    "explanation": "Según la guía: Por regla estricta de compilación en Java, absolutamente todos los métodos definidos en una interfaz tienen visibilidad public. Cuando una clase concreta (como Bike) los implementa, debe ratificar obligatoriamente esa visibilidad public. Omitir el modificador en el método stop() (dejándolo como package-private) supone una reducción de visibilidad que causa un error de sintaxis en el compilador.",
+    "explanation": "B no compila. En la interfaz Vehicle mostrada, start() y stop() son métodos implícitamente public abstract. La implementación Bike reduce stop() a package-private y viola la visibilidad del contrato. Debe declararlo public. Esto no implica que todos los métodos de cualquier interfaz sean públicos: Java 11 también permite métodos privados de interfaz.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 143",
     "origin": "guia2",
-    "pdfNumber": "143"
+    "pdfNumber": "143",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-144",
@@ -3499,9 +3509,9 @@ window.GUIDE2_QUESTIONS = [
   {
     "id": "guia2-159",
     "topic": "online",
-    "type": "single",
+    "type": "multiple",
     "difficulty": "Media",
-    "question": "¿Cuáles de las siguientes opciones son verdaderas acerca de APX?",
+    "question": "¿Cuáles de las siguientes opciones son verdaderas acerca de APX? Selecciona dos.",
     "code": "",
     "options": [
       "A. Ayuda a aumentar el uso de Mainframe.",
@@ -3511,12 +3521,14 @@ window.GUIDE2_QUESTIONS = [
       "E. Extensión de la Arquitectura Backend que brinda las mismas capacidades en el mundo distribuido."
     ],
     "answer": [
-      2
+      2,
+      4
     ],
-    "explanation": "Según la guía: La arquitectura APX permite construir servicios independientes desacoplando la lógica de negocio de los canales físicos o de entrada, brindando capacidades empresariales avanzadas directamente en entornos y ecosistemas distribuidos.",
+    "explanation": "C y E son correctas. APX permite desarrollar transacciones desacopladas del canal y proporciona capacidades de backend en el mundo distribuido. No busca aumentar la dependencia del Mainframe ni es simplemente una biblioteca de enlace entre frontend y backend.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 159",
     "origin": "guia2",
-    "pdfNumber": "159"
+    "pdfNumber": "159",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-160",
@@ -3569,7 +3581,7 @@ window.GUIDE2_QUESTIONS = [
     "topic": "java",
     "type": "single",
     "difficulty": "Media",
-    "question": "Which of the following will be the output?",
+    "question": "Assuming no interrupts or spurious wakeups, which option describes the complete printed sequence?",
     "code": "public class Test implements Runnable {\n  boolean flag = true ;\n  @Override\n  public synchronized void run() {\n    if (flag) {\n      flag = false ;\n      System.out.print(\"1 \");\n      try {\n         this .wait();\n      } catch (Exception e) {\n      }\n      System.out.print(\"2 \");\n    } else {\n      flag = true ;\n      System.out.print(\"3 \");\n      try {\n         Thread.sleep(2000);\n      } catch (Exception e) {\n      }\n      System.out.print(\"4 \");\n      notify();\n    }\n  }\n  public static void main(String[] args) {\n    Test w = new Test();\n    new Thread(w).start();\n    new Thread(w).start();\n  }\n}",
     "options": [
       "A. The code outputs 1 3 4.",
@@ -3582,10 +3594,11 @@ window.GUIDE2_QUESTIONS = [
     "answer": [
       3
     ],
-    "explanation": "Según la guía: El primer hilo en iniciar bloquea el método sincronizado, cambia la bandera, imprime \"1\" e invoca a wait(), soltando el bloqueo para pausarse. El segundo hilo entra al método else por la bandera falsa, imprime \"3\", duerme 2 segundos, imprime \"4\" y dispara notify(), despertando al hilo inicial que finaliza su rutina original imprimiendo \"2\".",
+    "explanation": "D describe la secuencia completa: 1 3 4 2. El primer hilo imprime 1 y wait libera el monitor. El segundo imprime 3 y 4, llama notify y libera el monitor al salir. El primero recupera el monitor e imprime 2. F describe la terminación, pero no la salida solicitada. La suposición del enunciado excluye despertares espurios; en producción, wait debe usarse dentro de un bucle que compruebe la condición.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 162",
     "origin": "guia2",
-    "pdfNumber": "162"
+    "pdfNumber": "162",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-163",
@@ -3635,9 +3648,9 @@ window.GUIDE2_QUESTIONS = [
   {
     "id": "guia2-165",
     "topic": "online",
-    "type": "single",
+    "type": "multiple",
     "difficulty": "Media",
-    "question": "¿Cuál de las siguientes opciones son capacidades ofrecidas en APX?",
+    "question": "¿Cuáles de las siguientes opciones son capacidades ofrecidas en APX? Selecciona dos.",
     "code": "",
     "options": [
       "A. Todas las opciones son correctas.",
@@ -3647,12 +3660,14 @@ window.GUIDE2_QUESTIONS = [
       "E. Sin integración con servicios de seguridad."
     ],
     "answer": [
-      1
+      1,
+      2
     ],
-    "explanation": "Según la guía: La plataforma integral de APX se bifurca funcionalmente para atender las dos vertientes cardinales de negocio: el flujo rápido e interactivo orquestado a través de transacciones en línea (APX Online), y los cálculos y procesos masivos asíncronos encolados por procesos por lotes (APX Batch).",
+    "explanation": "B y C son correctas: APX ofrece procesamiento transaccional Online y procesamiento por lotes Batch. Cold Deployment y la ausencia de integración con seguridad no son las capacidades indicadas en este material; por eso A tampoco es correcta.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 165",
     "origin": "guia2",
-    "pdfNumber": "165"
+    "pdfNumber": "165",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-166",
@@ -3678,9 +3693,9 @@ window.GUIDE2_QUESTIONS = [
   {
     "id": "guia2-167",
     "topic": "cli",
-    "type": "single",
+    "type": "multiple",
     "difficulty": "Media",
-    "question": "¿Cuáles de las siguientes opciones son archivos configurados por APX CLI al agregar JDBC Utility?",
+    "question": "¿Qué archivos configura APX CLI al agregar JDBC Utility? Selecciona tres.",
     "code": "",
     "options": [
       "A. library-arc-osgi.xml",
@@ -3690,12 +3705,15 @@ window.GUIDE2_QUESTIONS = [
       "E. pom.xml"
     ],
     "answer": [
-      0
+      0,
+      1,
+      4
     ],
-    "explanation": "Según la guía: La inyección de la herramienta JDBC en un proyecto APX conlleva dos pasos automatizados: incluir en el pom.xml las librerías binarias necesarias, y definir en el archivo de propiedades del proyecto (config.xml comúnmente) las directivas de acceso hacia el origen de datos.",
+    "explanation": "A, B y E son correctas: library-arc-osgi.xml, library-arc.xml y pom.xml. La configuración de la utilidad y sus dependencias se incorpora a esos archivos. Esta clave coincide con la pregunta equivalente del banco inicial; config.xml y settings.xml no son las respuestas de este reactivo.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 167",
     "origin": "guia2",
-    "pdfNumber": "167"
+    "pdfNumber": "167",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-168",
@@ -3973,10 +3991,11 @@ window.GUIDE2_QUESTIONS = [
     "answer": [
       0
     ],
-    "explanation": "Según la guía: Este reactivo evalúa la diferencia entre las excepciones checked y unchecked en Java.\n\nOpción A: Correcta. Toda excepción checked debe ser capturada mediante un bloque try-catch o declarada con la cláusula throws.\n\nOpción B: Inválida. Las excepciones unchecked, derivadas de RuntimeException, no están obligadas a declararse ni capturarse.\n\nOpción C: Inválida. Todas las excepciones heredan de Throwable; únicamente las excepciones unchecked derivan de RuntimeException.\n\nOpción D: Inválida. Las excepciones checked pueden capturarse mediante un bloque catch; de hecho, esa es una de las formas de manejarlas.",
+    "explanation": "A es correcta: las excepciones checked que pueden propagarse deben capturarse o declararse con throws. Las clases RuntimeException y Error, junto con sus subclases, son unchecked y no están sujetas a esa obligación. Throwable es la raíz de la jerarquía; no todas sus subclases derivan de RuntimeException.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 180",
     "origin": "guia2",
-    "pdfNumber": "180"
+    "pdfNumber": "180",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-181",
@@ -4043,11 +4062,11 @@ window.GUIDE2_QUESTIONS = [
       3,
       4
     ],
-    "explanation": "Según la guía: Las excepciones \"Unchecked\" (no comprobadas por el compilador) son todas aquellas que heredan directamente de la clase RuntimeException. Esto incluye errores lógicos en tiempo de ejecución como salir de los límites de un arreglo (ArrayIndexOutOfBoundsException), proveer argumentos inválidos (IllegalArgumentException) o fallar al convertir un número (NumberFormatException).",
+    "explanation": "A, C, D y E son unchecked: RuntimeException y sus subclases no requieren captura ni declaración obligatoria. IOException e InterruptedException son checked. La herencia puede ser indirecta: NumberFormatException extiende IllegalArgumentException. La categoría unchecked también incluye Error y sus subclases, aunque no aparecen en estas opciones.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 183",
     "origin": "guia2",
     "pdfNumber": "183",
-    "contentRevision": "20261103-code-audit"
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-184",
@@ -4131,10 +4150,11 @@ window.GUIDE2_QUESTIONS = [
     "answer": [
       3
     ],
-    "explanation": "Según la guía: Esta pregunta evalúa las reglas de implementación de interfaces y visibilidad de métodos en Java, específicamente el principio de que no se pueden reducir los privilegios de acceso al sobrescribir o implementar un método heredado.\n\n1. Visibilidad predeterminada en interfaces: Todos los métodos declarados dentro de una interfaz (a menos que sean default o static) son implícitamente public y abstractos. Por lo tanto, la clase C al implementar la interfaz I debe proporcionar una implementación con visibilidad public.\n\n2. Análisis de las opciones incorrectas:\n\n• Opción A (protected abstract void method() ): Incorrecta por dos razones: reduce la visibilidad de public a protected (lo cual prohibiría el compilador) y además marca un método con cuerpo como abstract, lo cual genera un error de compilación.\n\n• Opción B (private void method() ): Incorrecta porque reduce drásticamente la visibilidad a private, violando el contrato de la interfaz.\n\n• Opción C (public abstract void method();): Incorrecta porque la clase C es una clase concreta (no declarada como abstract), por lo que no puede contener métodos abstractos sin cuerpo.\n\n• Opción E (void method() ): Incorrecta porque omite el modificador de acceso, lo que asigna una visibilidad por defecto (package-private). Al ser más restrictiva que public, el compilador arroja un error indicando que no se pueden reducir los permisos de visibilidad de un método heredado.",
+    "explanation": "D es correcta: ninguna de las implementaciones propuestas permite que la clase concreta C implemente el método public abstract de I. A combina abstract con cuerpo y reduce la visibilidad; B y E reducen la visibilidad; C deja un método abstracto en una clase concreta. Una implementación válida sería public void method() { }. La regla se refiere al método abstracto mostrado; Java 11 también permite métodos privados en interfaces.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 187",
     "origin": "guia2",
-    "pdfNumber": "187"
+    "pdfNumber": "187",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-188",
@@ -4195,10 +4215,11 @@ window.GUIDE2_QUESTIONS = [
     "answer": [
       1
     ],
-    "explanation": "Según la guía: Este ejercicio evalúa el conocimiento de los métodos específicos de la clase StringBuilder y cómo se diferencia de la manipulación tradicional de cadenas en Java. Análisis de los distractores: La opción A falla porque el método add() no pertenece a StringBuilder (es propio de colecciones como List). La opción C no compila porque en Java la sobrecarga del operador += está reservada estricta y únicamente para la clase String. Finalmente, la opción D falla porque aunque el método insert() sí existe, exige obligatoriamente un índice de posición como primer argumento (ej. sb.insert(5, \" World\")). Contraste de clases para manejo de texto: Para afianzar este concepto, es vital diferenciar las tres clases principales que Java ofrece para trabajar con texto: String (Inmutable): Cualquier operación de concatenación (usando el operador + o el método concat()) no altera el texto original. En su lugar, fuerza a la máquina virtual a instanciar un objeto completamente nuevo en el Heap, lo que puede generar una sobrecarga severa en la memoria si se hace dentro de bucles. StringBuilder (Mutable y veloz): Diseñado explícitamente para construir y modificar texto (usando append()) trabajando siempre sobre el mismo bloque de memoria subyacente. Es la opción estándar y la más rápida por defecto, pero no es segura para entornos multihilo (non-thread-safe). StringBuffer (Mutable y concurrente): Es el gemelo estructural de StringBuilder y también utiliza append(). La gran diferencia es que todos sus métodos internos están fuertemente sincronizados mediante candados de exclusión mutua (mutual exclusion locks). Esto introduce un costo de rendimiento por la sincronización, pero garantiza operaciones thread-safe, siendo la opción obligatoria en arquitecturas concurrentes o de memoria compartida donde múltiples hilos intentan alterar la misma estructura al mismo tiempo.",
+    "explanation": "B es correcta: StringBuilder.append agrega texto al mismo objeto. A usa add, que StringBuilder no declara. C intenta asignar un String a una referencia StringBuilder y no compila; StringBuilder tampoco admite concatenación mediante +=. D omite el índice requerido por insert. Para concatenación de cadenas se utiliza String; para modificar el contenido de un StringBuilder se usan métodos como append e insert.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 190",
     "origin": "guia2",
-    "pdfNumber": "190"
+    "pdfNumber": "190",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-191",
@@ -4243,11 +4264,11 @@ window.GUIDE2_QUESTIONS = [
       3,
       4
     ],
-    "explanation": "Según la guía: Una clase abstracta actúa como puente en la herencia: tiene toda la libertad de implementar una interfaz (total o parcialmente dejando métodos sin definir) y, simultáneamente, está diseñada ex profeso para ser extendida (heredada) por una clase concreta hija que proporcionará la implementación final de dichos métodos ausentes.\n\nabstract class     implements     interface interface   (No permitido)   abstract class interface       extends      interface abstract class       extends      abstract class",
+    "explanation": "Según la guía: Una clase abstracta actúa como puente en la herencia: tiene toda la libertad de implementar una interfaz (total o parcialmente dejando métodos sin definir) y, simultáneamente, está diseñada ex profeso para ser extendida (heredada) por una clase concreta hija que proporcionará la implementación final de dichos métodos ausentes.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 192",
     "origin": "guia2",
     "pdfNumber": "192",
-    "contentRevision": "20261103-code-audit"
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-193",
@@ -4305,12 +4326,13 @@ window.GUIDE2_QUESTIONS = [
       "E. master"
     ],
     "answer": [
-      1
+      3
     ],
     "explanation": "Según la guía: Esta pregunta evalúa el conocimiento del modelo de ramificación de Gitflow y el propósito de cada uno de sus componentes principales en el ciclo de vida del desarrollo de software.\n\n1. Rama develop (Desarrollo): Es la rama principal de integración donde se van incorporando todas las nuevas funcionalidades y evolutivos desarrollados en paralelo antes de ser preparados para un futuro lanzamiento a producción.\n\n2. Propósito de las demás ramas en Gitflow:\n\n• feature: Ramas temporales utilizadas por los desarrolladores de forma aislada para implementar nuevas características o evolutivos de la versión actual o futura, las cuales siempre se terminan fusionando de regreso hacia develop.\n\n• release: Rama que sirve para preparar el despliegue de una nueva versión a producción, permitiendo realizar pruebas finales de último momento, correcciones menores y empaquetado sin interrumpir el desarrollo continuo de la siguiente versión en develop.\n\n• hotfix: Rama de emergencia que se crea directamente desde master (o main) para solucionar errores críticos detectados en producción de manera urgente, asegurando que el parche se integre tanto en producción como en desarrollo.\n\n• master / main: Rama que contiene exclusivamente el código estable y listo para producción, reflejando siempre las versiones que están disponibles para los usuarios finales.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 195",
     "origin": "guia2",
-    "pdfNumber": "195"
+    "pdfNumber": "195",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-196",
@@ -4552,10 +4574,11 @@ window.GUIDE2_QUESTIONS = [
       0,
       2
     ],
-    "explanation": "Según la guía: A (Válida): Las clases abstractas sirven como plantillas base y, por diseño, no se pueden instanciar directamente (no puedes usar new). B (Inválida): Una interfaz sí puede heredar de otra interfaz utilizando la palabra reservada extends. C (Válida): Es una regla estricta de Java: si una clase contiene al menos un método abstracto (sin cuerpo), toda la clase debe declararse con abstract. D (Inválida): Una interfaz nunca puede heredar de una clase (ni normal ni abstracta), solo puede extender otras interfaces.\n\nabstract class     implements     interface interface   (No permitido)   abstract class interface       extends      interface abstract class       extends      abstract class",
+    "explanation": "Según la guía: A (Válida): Las clases abstractas sirven como plantillas base y, por diseño, no se pueden instanciar directamente (no puedes usar new). B (Inválida): Una interfaz sí puede heredar de otra interfaz utilizando la palabra reservada extends. C (Válida): Es una regla estricta de Java: si una clase contiene al menos un método abstracto (sin cuerpo), toda la clase debe declararse con abstract. D (Inválida): Una interfaz nunca puede heredar de una clase (ni normal ni abstracta), solo puede extender otras interfaces.",
     "source": "MiGuiaAPX 2 (1).pdf · pregunta 206",
     "origin": "guia2",
-    "pdfNumber": "206"
+    "pdfNumber": "206",
+    "contentRevision": "20261203-consistency-audit"
   },
   {
     "id": "guia2-207",
